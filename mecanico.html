@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#123b69"><title>Meus chamados | INKOR Manutenção</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f8;color:#182435;font:15px/1.45 'DM Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+.top{background:linear-gradient(165deg,#0d3158,#123b69 65%,#0c2948);color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:78px;max-height:38px;object-fit:contain}.brand strong{display:block;font-size:13px;letter-spacing:1px}.brand span{display:block;color:#d5e2ef;font-size:10px;letter-spacing:1px;margin-top:2px}
+.top button{background:transparent;color:#fff;border:1px solid #ffffff60;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:18px 16px 40px}
+.hidden{display:none!important}
+.card{background:#fff;border:1px solid #dfe5eb;border-radius:14px;padding:18px;box-shadow:0 6px 24px rgba(18,59,105,.07);margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:15px;margin:22px 0 10px;color:#123b69;letter-spacing:.3px}h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 10px;color:#5d6b7a}.muted{color:#7b8896;font-size:13px}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:12px}
+input,select,textarea{width:100%;margin-top:6px;padding:13px 12px;border:1px solid #cdd6df;border-radius:10px;font:inherit;background:#fff;color:#182435}
+input.pin{font-size:26px;letter-spacing:10px;text-align:center}
+textarea{resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:11px;padding:15px;font:inherit;font-weight:800;cursor:pointer;background:#123b69;color:#fff}
+.btn.red{background:#d9202f}.btn.green{background:#14855f}.btn.ghost{background:#edf3f8;color:#123b69}.btn[disabled]{opacity:.5;cursor:not-allowed}
+.msg{border-radius:10px;padding:11px 12px;font-size:13px;margin:0 0 12px}.msg.err{background:#ffe8e8;color:#b02a2a}.msg.ok{background:#def8ec;color:#087c57}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:800;margin:0 6px 6px 0;background:#f0f4f7;color:#6b7b89}
+.pill.alta,.pill.urgente{background:#ffe8e8;color:#c53d3d}.pill.media{background:#fff0e5;color:#b65e1e}.pill.baixa{background:#e8f7f1;color:#198362}
+.pill.run{background:#fff3da;color:#ad7415}
+.job .where{font-weight:700;color:#123b69;margin-bottom:6px}
+.job .desc{white-space:pre-wrap;color:#33414f;margin:0 0 10px;font-size:14px}
+.job img.thumb{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin:0 0 10px;border:1px solid #dfe5eb}
+.parts{background:#f5f8fa;border-radius:10px;padding:10px 12px;font-size:13px;margin:0 0 12px;color:#33414f}.parts b{display:block;margin-bottom:4px}
+.timer{font-weight:800;color:#ad7415;margin:0 0 12px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:6px}
+.sheet{position:fixed;inset:0;background:rgba(10,25,44,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:#fff;width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px 26px}
+.preview{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:10px}
+.done{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #eef1f4;padding:9px 0;font-size:13px}.done:last-child{border:0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#182435;color:#fff;border-radius:11px;padding:12px 16px;font-size:13px;z-index:30;max-width:90vw}
+</style></head><body>
+<header class="top"><div class="brand"><img src="inkor-logo.png" alt="INKOR"><div><strong>MANUTENÇÃO</strong><span>ACESSO DO MECÂNICO</span></div></div><div style="display:flex;gap:8px"><a id="homeLink" href="index.html" style="color:#fff;text-decoration:none;border:1px solid #ffffff60;border-radius:9px;padding:9px 12px;font-size:12px;font-weight:700">Tela inicial</a><button id="logoutBtn" class="hidden" type="button">Sair</button></div></header>
+<main>
+  <section id="loginView">
+    <div class="card">
+      <h1>Entrar</h1>
+      <p>Escolha seu nome e digite o PIN que o coordenador passou para você.</p>
+      <div id="loginMsg" class="msg err hidden"></div>
+      <form id="loginForm" novalidate>
+        <label>Seu nome<select id="mechanicSelect" required><option value="">Carregando…</option></select></label>
+        <label>PIN<input id="pinInput" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="••••"></label>
+        <button class="btn" id="loginBtn" type="submit">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="hello"><div><h1 id="helloName">Meus chamados</h1><p class="muted" id="helloInfo"></p></div><button id="refreshBtn" class="btn ghost" style="width:auto;padding:10px 14px" type="button">↻ Atualizar</button></div>
+    <div id="newBanner" class="msg ok hidden" role="alert" style="font-size:15px;font-weight:700;cursor:pointer"></div>
+    <button id="notifyBtn" class="btn ghost hidden" type="button" style="margin-bottom:12px">🔔 Ativar avisos neste celular</button>
+    <div id="appMsg" class="msg err hidden"></div>
+    <div id="activeList"></div>
+    <div id="pausedList"></div>
+    <div id="pendingList"></div>
+    <div id="doneList"></div>
+  </section>
+</main>
+
+<div id="completeSheet" class="sheet hidden"><div>
+  <h1>Concluir serviço</h1>
+  <p id="completeTitle" class="muted"></p>
+  <div id="completeMsg" class="msg err hidden"></div>
+  <form id="completeForm" novalidate>
+    <label>Serviço realizado *<textarea id="notesInput" rows="4" placeholder="Descreva o que foi feito."></textarea></label>
+    <label>Material utilizado *<textarea id="partsInput" rows="3" placeholder="Uma peça por linha: nome | código | quantidade. Se não usou material, escreva: Nenhum"></textarea></label>
+    <label>Foto após o conserto *<input id="photoInput" type="file" accept="image/*"></label>
+    <img id="photoPreview" class="preview hidden" alt="Prévia da foto">
+    <div style="height:14px"></div>
+    <button class="btn green" id="completeBtn" type="submit">Concluir serviço</button>
+    <div style="height:10px"></div>
+    <button class="btn ghost" id="cancelCompleteBtn" type="button">Cancelar</button>
+  </form>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.INKOR_SUPABASE_URL='https://zrzmjtlojmhxizryopua.supabase.co';window.INKOR_SUPABASE_KEY='sb_publishable_OQUX814aTplfTrheLqlrzw_CDPBKLKw';</script><script src="mecanico.js"></script>
+<script src="mecanico-reabrir.js"></script>
+<script src="push-app.js"></script>
+</body></html>
